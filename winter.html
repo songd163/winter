@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>立冬祝福</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- 配置Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            winter: {
+              light: '#E0F7FA',
+              DEFAULT: '#B2EBF2',
+              dark: '#80DEEA',
+              accent: '#00BCD4'
+            },
+            autumn: {
+              light: '#FFE0B2',
+              DEFAULT: '#FFCC80',
+              dark: '#FFB74D',
+              accent: '#FF9800'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .text-shadow-lg {
+        text-shadow: 0 4px 8px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.08);
+      }
+      .snowflake {
+        position: absolute;
+        background-color: white;
+        border-radius: 50%;
+        pointer-events: none;
+        opacity: 0.7;
+      }
+      .pop-in {
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .slide-up {
+        animation: slideUp 0.5s ease-out;
+      }
+      .fade-in {
+        animation: fadeIn 0.6s ease-out;
+      }
+      .bounce-in {
+        animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .float {
+        animation: float 3s ease-in-out infinite;
+      }
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      0% { transform: translateY(100vh); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { transform: translateY(-10px); opacity: 1; }
+    }
+    
+    @keyframes bounceIn {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-winter to-autumn min-h-screen relative overflow-hidden font-sans">
+  <!-- 背景雪花效果 -->
+  <div id="snow-container" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></div>
+  
+  <!-- 主页面内容 -->
+  <div class="relative z-10 flex flex-col items-center justify-center min-h-screen p-6 text-center">
+    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-white text-shadow-lg mb-4">立冬快乐</h1>
+    <p class="text-[clamp(1rem,3vw,1.25rem)] text-white text-shadow max-w-md mb-8">
+      秋去冬来，愿你三冬暖，愿你春不寒
+    </p>
+    <button id="start-wishes" class="bg-white/90 hover:bg-white text-autumn-accent font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 focus:outline-none focus:ring-2 focus:ring-autumn">
+      <i class="fa fa-snowflake-o mr-2"></i>开始接收祝福
+    </button>
+  </div>
+  
+  <!-- 弹窗容器 -->
+  <div id="modals-container" class="fixed inset-0 z-50 pointer-events-none p-4"></div>
+
+  <script>
+    // 扩展后的立冬祝福语句数组（40条）
+    const wishes = [
+      "立冬到，寒意浓，愿你的世界永远温暖如春，幸福满溢！",
+      "北风潜入悄无声，未品浓秋已立冬。愿你这个冬天，有衣暖身，有人暖心。",
+      "立冬来临，愿你把烦恼冰冻，让快乐恒温，幸福如期而至。",
+      "立冬至，寒意渐浓，愿你被这个世界温柔以待，温暖过冬。",
+      "冬天来了，春天还会远吗？立冬快乐，愿你积蓄力量，厚积薄发。",
+      "立冬，愿你有酒暖身，有书暖心，平安喜乐，万事顺遂。",
+      "寒来暑往，秋收冬藏，愿你立冬安康，不负好时光。",
+      "立冬到，祝福绕，愿你冬天不冷，心里常暖，好运连连。",
+      "立冬至，气温降，愿你添衣保暖，身体健康，笑容常在。",
+      "冬天的第一个节气，愿你所有的美好都如期而至，立冬快乐！",
+      "落叶黄，寒风起，立冬问候送给你，愿你冬日安康，幸福惬意。",
+      "立冬，愿你如松柏般坚韧，如梅花般傲骨，活出自己的精彩。",
+      "又是一年立冬时，愿你三冬暖，春不寒，岁岁皆平安。",
+      "立冬，愿你在这个冬天，有人陪你看雪，有人陪你取暖。",
+      "寒风吹起，立冬降临，愿你的生活充满阳光，温暖每一天。",
+      "立冬，宜保暖，宜拥抱，宜收藏美好，愿你这个冬天收获满满。",
+      "立冬至，愿你有火锅暖心，有朋友相伴，冬日不孤单。",
+      "冬天的序幕正式拉开，愿你立冬快乐，尽享冬日浪漫。",
+      "立冬，愿你把日子过成诗，温暖而惬意，简单而充实。",
+      "北风呼啸，挡不住我的祝福；气温骤降，冻不住我的牵挂。立冬快乐！",
+      "立冬，愿你拥有温暖的小窝，热腾腾的饭菜，和一颗向阳的心。",
+      "秋收冬藏，愿你在这个冬天养精蓄锐，为来年的绽放积蓄力量。",
+      "立冬，愿你的世界阳光温柔，岁月静好，温暖如初。",
+      "季节轮换，总有新的故事值得期盼。立冬快乐，愿你事事顺意。",
+      "立冬至，愿你不畏严寒，心中有光，脚下有路，未来可期。",
+      "寒冷的冬日，愿我的祝福如暖阳，照亮你的每一天。立冬快乐！",
+      "立冬，愿你有好心态面对寒冬，有好心情度过每一天。",
+      "冬藏万物，不御铅华。立冬，愿你沉淀自己，静待花开。",
+      "立冬已至，愿你被岁月温柔以待，寒冷有衣暖，孤独有人伴。",
+      "北风始吹，万物收藏。立冬，愿你安好，不止冬天。",
+      "立冬，愿你在寒风中保持微笑，在暖阳下享受生活。",
+      "冬天的第一个节气，愿你有人暖心，有物暖身，岁岁平安。",
+      "立冬，愿你把烦恼冻结，让幸福保鲜，温暖一整个冬天。",
+      "季节变换，关怀不变。立冬到了，记得添衣，注意保暖。",
+      "立冬，愿你有一个温暖的冬天，有一个美好的明天。",
+      "寒风起，落叶飘，立冬问候来报到，愿你安康乐逍遥。",
+      "立冬，愿你在这个冬天，收获满满，幸福连连，温暖久久。",
+      "冬来无恙，愿你安好。立冬快乐，温暖过冬。",
+      "立冬至，愿你所有的努力都有回报，所有的美好都如期而至。",
+      "冬天来了，愿你的世界依然温暖，愿你的生活依旧精彩。立冬快乐！"
+    ];
+    
+    // 弹窗动画类型
+    const animations = ['pop-in', 'slide-up', 'fade-in', 'bounce-in'];
+    
+    // 图标类型
+    const icons = [
+      'fa-snowflake-o', 'fa-coffee', 'fa-fire', 'fa-pagelines', 'fa-heart',
+      'fa-star', 'fa-sun-o', 'fa-moon-o', 'fa-paw', 'fa-leaf',
+      'fa-gift', 'fa-glass', 'fa-cutlery', 'fa-home', 'fa-heartbeat'
+    ];
+    
+    // DOM元素
+    const modalsContainer = document.getElementById('modals-container');
+    const startWishesBtn = document.getElementById('start-wishes');
+    
+    // 已显示的祝福索引
+    let shownWishes = [];
+    // 弹窗z-index计数器
+    let zIndexCounter = 10;
+    // 是否正在显示祝福
+    let isShowingWishes = false;
+    
+    // 创建随机位置的弹窗
+    function createRandomPositionModal() {
+      // 如果所有祝福都已显示，重置已显示列表
+      if (shownWishes.length >= wishes.length) {
+        isShowingWishes = false;
+        startWishesBtn.disabled = false;
+        startWishesBtn.innerHTML = '<i class="fa fa-snowflake-o mr-2"></i>再次接收祝福';
+        return;
+      }
+      
+      // 选择未显示的祝福
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * wishes.length);
+      } while (shownWishes.includes(randomIndex));
+      
+      shownWishes.push(randomIndex);
+      
+      // 随机选择动画
+      const randomAnimation = animations[Math.floor(Math.random() * animations.length)];
+      
+      // 随机选择图标
+      const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+      
+      // 创建弹窗元素
+      const modal = document.createElement('div');
+      zIndexCounter++;
+      
+      // 随机位置 (确保弹窗在屏幕内)
+      const maxLeft = 100 - 60; // 弹窗宽度约60%
+      const maxTop = 100 - 40;  // 弹窗高度约40%
+      const left = Math.floor(Math.random() * maxLeft) + 5;
+      const top = Math.floor(Math.random() * maxTop) + 5;
+      
+      // 随机背景色
+      const bgColors = [
+        'bg-white', 'bg-winter/90', 'bg-autumn/90', 'bg-blue-50', 'bg-orange-50',
+        'bg-purple-50', 'bg-green-50', 'bg-pink-50', 'bg-gray-50'
+      ];
+      const randomBgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+      
+      // 设置弹窗样式和内容
+      modal.className = `absolute ${randomBgColor} rounded-xl shadow-lg p-4 max-w-[60%] pointer-events-auto transition-all duration-300`;
+      modal.style.left = `${left}%`;
+      modal.style.top = `${top}%`;
+      modal.style.zIndex = zIndexCounter;
+      
+      // 随机图标颜色
+      const colors = [
+        'text-autumn-accent', 'text-winter-accent', 'text-red-500', 'text-green-500', 
+        'text-purple-500', 'text-blue-500', 'text-pink-500', 'text-indigo-500',
+        'text-teal-500', 'text-amber-500'
+      ];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      
+      modal.innerHTML = `
+        <div class="text-center">
+          <i class="fa ${randomIcon} text-2xl ${randomColor} mb-2"></i>
+          <p class="text-sm md:text-base text-gray-800">${wishes[randomIndex]}</p>
+        </div>
+      `;
+      
+      // 添加到容器
+      modalsContainer.appendChild(modal);
+      
+      // 添加动画
+      setTimeout(() => {
+        modal.classList.add(randomAnimation);
+        // 添加悬浮效果
+        setTimeout(() => {
+          modal.classList.add('float');
+        }, 500);
+      }, 50);
+      
+      // 点击弹窗可移除
+      modal.addEventListener('click', () => {
+        modal.style.opacity = '0';
+        modal.style.transform = 'scale(0.8)';
+        setTimeout(() => {
+          modal.remove();
+        }, 300);
+      });
+      
+      // 1.5秒后显示下一个弹窗（加快了展示速度）
+      setTimeout(() => {
+        if (isShowingWishes) {
+          createRandomPositionModal();
+        }
+      }, 1500);
+    }
+    
+    // 开始显示祝福
+    function startShowingWishes() {
+      if (isShowingWishes) return;
+      
+      isShowingWishes = true;
+      startWishesBtn.disabled = true;
+      startWishesBtn.textContent = "祝福送达中...";
+      
+      // 清空已有弹窗
+      modalsContainer.innerHTML = '';
+      shownWishes = [];
+      zIndexCounter = 10;
+      
+      // 显示第一个弹窗
+      createRandomPositionModal();
+    }
+    
+    // 创建雪花效果
+    function createSnowflakes() {
+      const snowContainer = document.getElementById('snow-container');
+      const snowCount = 50;
+      
+      for (let i = 0; i < snowCount; i++) {
+        const snowflake = document.createElement('div');
+        snowflake.classList.add('snowflake');
+        
+        // 随机大小
+        const size = Math.random() * 5 + 1;
+        snowflake.style.width = `${size}px`;
+        snowflake.style.height = `${size}px`;
+        
+        // 随机位置
+        snowflake.style.left = `${Math.random() * 100}vw`;
+        snowflake.style.top = `-${size}px`;
+        
+        // 随机动画时长和延迟
+        const duration = Math.random() * 10 + 5;
+        const delay = Math.random() * 10;
+        
+        snowflake.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+        
+        snowContainer.appendChild(snowflake);
+      }
+    }
+    
+    // 事件监听
+    startWishesBtn.addEventListener('click', startShowingWishes);
+    
+    // 页面加载完成后创建雪花
+    window.addEventListener('load', createSnowflakes);
+  </script>
+</body>
+</html>
